@@ -79,7 +79,7 @@ impl ApplicationController {
                 // 参考：https://github.com/tokio-rs/axum/issues/849
                 CorsLayer::new()
                     .allow_headers([http::header::CONTENT_TYPE])
-                    .allow_origin("http://localhost:3000".parse::<HeaderValue>().unwrap())
+                    .allow_origin(tower_http::cors::Any)
                     .allow_methods(AllowMethods::any()),
             )
             .route("/v1/ws/logs", get(ws_logs)) // 获取视频列表

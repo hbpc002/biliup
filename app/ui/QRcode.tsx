@@ -19,7 +19,11 @@ const Qrcode: React.FC<QrcodeProps> = ({ onSuccess }) => {
     })
       ; (async () => {
         let qrData = await fetcher('/v1/get_qrcode', undefined)
-        setUrl(qrData['data']['url'])
+        if (qrData?.['data']?.['url']) {
+          setUrl(qrData['data']['url'])
+        } else {
+          throw new Error('获取二维码失败')
+        }
         console.log(qrData['data']['url'])
         let res = await proxy('/v1/login_by_qrcode', {
           method: 'POST',
@@ -33,7 +37,7 @@ const Qrcode: React.FC<QrcodeProps> = ({ onSuccess }) => {
         onSuccess(data['filename'])
       })().catch(e => {
         console.log(e)
-        setUrl(e.message)
+        setUrl(e?.message || '请求失败')
         Notification.error({
           title: 'QRcode',
           content: <Typography.Paragraph style={{ maxWidth: 450 }}>{e.message}</Typography.Paragraph>,
@@ -49,7 +53,7 @@ const Qrcode: React.FC<QrcodeProps> = ({ onSuccess }) => {
     return <Spin />
   }
 
-  if (!url.startsWith("http")) {
+  if (!url || typeof url !== 'string' || !url.startsWith("http")) {
     return <> {url} </>
   }
   return (
